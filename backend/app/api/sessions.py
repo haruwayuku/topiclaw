@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from app.database import get_db
 from app.config import settings
+from app.kg.store import KGStore
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
@@ -82,3 +83,11 @@ async def upload_bag(session_id: str, file: UploadFile = File(...)):
     session["file_path"] = str(file_path)
 
     return {"bag_id": bag_id, "filename": file.filename, "size_bytes": size}
+
+
+@router.post("/admin/seed")
+async def seed_demo_data(db=Depends(get_db)):
+    """Seed the knowledge graph with demo autonomous driving module topology."""
+    store = KGStore(db)
+    await store.seed_demo_data()
+    return {"status": "seeded", "message": "Demo data loaded: 5 modules, 7 topics, 8 subscriptions"}
