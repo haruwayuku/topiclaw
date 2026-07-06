@@ -33,6 +33,12 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    from app.api.sessions import router as sessions_router
+    app.include_router(sessions_router)
+
+    from app.api.topology import router as topology_router
+    app.include_router(topology_router)
+
     return app
 
 
