@@ -39,6 +39,9 @@ def create_app() -> FastAPI:
     from app.api.topology import router as topology_router
     app.include_router(topology_router)
 
+    from app.api.websocket import router as ws_router
+    app.include_router(ws_router)
+
     return app
 
 
