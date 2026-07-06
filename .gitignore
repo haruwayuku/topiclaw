@@ -11,6 +11,10 @@ __pycache__/
 *.swp
 *.swo
 
+# Node / frontend
+node_modules/
+dist/
+
 # OS
 .DS_Store
 Thumbs.db

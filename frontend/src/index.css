@@ -1,0 +1,18 @@
+:root {
+  --color-bg: #0f1117;
+  --color-surface: #1a1d27;
+  --color-border: #2a2d3a;
+  --color-text: #e1e4ed;
+  --color-text-muted: #8b8fa8;
+  --color-primary: #6c8cff;
+  --color-danger: #ff6b6b;
+  --color-warning: #ffb347;
+  --color-success: #4ecdc4;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { min-height: 100vh; }
