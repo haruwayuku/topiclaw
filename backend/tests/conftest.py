@@ -2,6 +2,7 @@
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.main import create_app
@@ -27,14 +28,19 @@ async def client():
 
 @pytest.fixture
 async def db_engine():
-    """Create test database engine."""
+    """Create test database engine. Skips if PostgreSQL unavailable."""
     engine = create_async_engine(
         "postgresql+asyncpg://topiclaw:topiclaw@localhost:5432/topiclaw_test",
         echo=False,
     )
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            await conn.run_sync(Base.metadata.create_all)
+    except OSError:
+        await engine.dispose()
+        pytest.skip("PostgreSQL not available")
     yield engine
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
