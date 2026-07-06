@@ -1,20 +1,25 @@
-"""Minimal database stub.
+"""Database engine and session management."""
 
-Replaced in Task 2 with full SQLAlchemy async engine setup.
-"""
+from collections.abc import AsyncGenerator
 
-import asyncio
-from unittest.mock import AsyncMock
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-# Placeholder engine — replaced by real SQLAlchemy engine in Task 2.
-engine = AsyncMock(name="engine")
+from app.config import settings
+from app.models.base import Base
 
-
-async def dispose() -> None:
-    """Stub: replaced by real engine dispose in Task 2."""
-    pass
+engine = create_async_engine(settings.database_url, echo=False, pool_size=10, max_overflow=20)
+async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
-engine.dispose = dispose
+async def get_db() -> AsyncGenerator[AsyncSession]:
+    """FastAPI dependency: yields an async database session."""
+    async with async_session() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
 
-Base = None
+
+__all__ = ["engine", "async_session", "Base", "get_db"]
