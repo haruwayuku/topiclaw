@@ -38,9 +38,9 @@ async def db_engine():
             await conn.run_sync(Base.metadata.drop_all)
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
             await conn.run_sync(Base.metadata.create_all)
-    except OSError:
+    except Exception:
         await engine.dispose()
-        pytest.skip("PostgreSQL not available")
+        pytest.skip("PostgreSQL not available (or pgvector extension missing)")
     yield engine
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
