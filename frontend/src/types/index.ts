@@ -12,7 +12,7 @@ export interface PlanMessage extends WSMessageBase {
 
 export interface AgentActionMessage extends WSMessageBase {
   type: 'agent_action';
-  agent: 'bag_scanner' | 'topology_agent' | 'code_artifact';
+  agent: string;
   action: string;
   params: Record<string, unknown>;
 }

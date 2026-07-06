@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 .env
 
+*.tsbuildinfo
+
 # IDE
 .idea/
 .vscode/
