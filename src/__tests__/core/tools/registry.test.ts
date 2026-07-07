@@ -10,6 +10,9 @@ const mockRepo = {
     };
     return tools[id] || null;
   },
+  async getByName(_name: string): Promise<ToolDefinition | null> {
+    return null;
+  },
 };
 
 describe("ToolRegistry", () => {

@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Workflow not found" }, { status: 404 });
   }
 
-  const runId = uuid();
+  const runId = body.runId || uuid();
   const run: WorkflowRun = {
     id: runId,
     workflowId: workflow.id,

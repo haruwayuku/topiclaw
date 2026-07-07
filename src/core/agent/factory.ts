@@ -4,9 +4,10 @@ import {
   AuthStorage,
   ModelRegistry,
   defineTool,
+  DefaultResourceLoader,
 } from "@earendil-works/pi-coding-agent";
 import type { AgentTemplate, ToolDefinition, Skill } from "@/core/types";
-import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import type { AgentSession, ResourceLoader } from "@earendil-works/pi-coding-agent";
 
 export class AgentFactory {
   private authStorage = AuthStorage.create();
@@ -68,8 +69,19 @@ export class AgentFactory {
       tools: [...toolsToEnable, ...customTools.map((t: any) => t.name)],
       customTools,
       cwd: workspaceDir,
+      resourceLoader: await this.createResourceLoader(systemPrompt),
     });
 
     return session;
+  }
+
+  private async createResourceLoader(systemPrompt: string): Promise<ResourceLoader> {
+    const loader = new DefaultResourceLoader({
+      cwd: process.cwd(),
+      agentDir: process.env.PI_CODING_AGENT_DIR || "~/.pi/agent",
+      systemPromptOverride: () => systemPrompt,
+    });
+    await loader.reload();
+    return loader;
   }
 }

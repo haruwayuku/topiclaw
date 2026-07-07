@@ -11,7 +11,8 @@ export class ToolRegistry {
 
   async loadTools(toolIds: string[]): Promise<void> {
     for (const id of toolIds) {
-      const tool = await this.toolRepo.getById(id);
+      let tool = await this.toolRepo.getById(id);
+      if (!tool) tool = await this.toolRepo.getByName(id);
       if (tool) {
         this.tools.set(tool.name, tool);
       }

@@ -23,20 +23,35 @@ export function ChatInterface() {
     addMessage({ id: crypto.randomUUID(), role: "user", content: input, timestamp: Date.now() });
     setInput("");
 
-    const res = await fetch("/api/runs", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workflowId, input: { message: input } }),
-    });
-
-    if (!res.ok) {
-      addMessage({ id: crypto.randomUUID(), role: "system", content: "Failed to start workflow.", timestamp: Date.now() });
-      return;
-    }
-
-    const { runId } = await res.json();
+    // Pre-generate runId and connect SSE before triggering the run
+    const runId = crypto.randomUUID();
     startRun(runId);
 
     const evtSource = new EventSource(`/api/runs/${runId}/events`);
+    let ready = false;
+
+    const trigger = () => {
+      if (ready) return;
+      ready = true;
+      fetch("/api/runs", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workflowId, input: { message: input }, runId }),
+      }).then(async (res) => {
+        if (!res.ok) {
+          addMessage({ id: crypto.randomUUID(), role: "system", content: "Failed to start workflow.", timestamp: Date.now() });
+          endRun();
+          evtSource.close();
+        }
+      }).catch(() => {
+        addMessage({ id: crypto.randomUUID(), role: "system", content: "Failed to connect.", timestamp: Date.now() });
+        endRun();
+        evtSource.close();
+      });
+    };
+
+    evtSource.addEventListener("connected", () => trigger());
+    // Fallback: trigger after 500ms even if connected event doesn't fire
+    setTimeout(trigger, 500);
 
     evtSource.addEventListener("node_started", (e: MessageEvent) => {
       const d = JSON.parse(e.data);
