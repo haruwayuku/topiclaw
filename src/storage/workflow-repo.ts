@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { workflows } from "./schema";
-import type { Workflow, DAGNode, Edge } from "@/core/types";
+import type { Workflow, DAGNode, Edge, WorkflowTrigger } from "@/core/types";
 
 export class WorkflowRepo {
   constructor(private db: any) {}
@@ -52,7 +52,7 @@ export class WorkflowRepo {
       version: row.version,
       nodes: JSON.parse(row.nodes as string) as DAGNode[],
       edges: JSON.parse(row.edges as string) as Edge[],
-      triggers: JSON.parse(row.triggers as string) as string[],
+      triggers: JSON.parse(row.triggers as string) as WorkflowTrigger[],
       createdAt: new Date(row.createdAt as string),
       updatedAt: new Date(row.updatedAt as string),
     };

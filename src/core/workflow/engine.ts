@@ -133,11 +133,10 @@ export class WorkflowEngine {
       await session.prompt(promptText);
       await session.agent.waitForIdle();
 
-      const messages = session.agent.state.messages;
+      const messages: any[] = session.agent.state.messages;
       const lastAssistantMsg = [...messages].reverse().find((m: any) => m.role === "assistant");
-      const resultText = lastAssistantMsg && typeof lastAssistantMsg.content === "string"
-        ? lastAssistantMsg.content
-        : JSON.stringify(lastAssistantMsg?.content || {});
+      const content = lastAssistantMsg?.content;
+      const resultText = typeof content === "string" ? content : JSON.stringify(content || {});
       return { result: resultText, ...resolvedInput };
     } finally {
       unsubscribe();
