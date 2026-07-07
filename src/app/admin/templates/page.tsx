@@ -39,6 +39,7 @@ export default function TemplatesPage() {
                 <SelectContent>
                   <SelectItem value="anthropic">Anthropic</SelectItem>
                   <SelectItem value="openai">OpenAI</SelectItem>
+                  <SelectItem value="deepseek">DeepSeek</SelectItem>
                 </SelectContent>
               </Select>
               <Input placeholder="Model ID" value={form.modelId} onChange={e => setForm({ ...form, modelId: e.target.value })} />
